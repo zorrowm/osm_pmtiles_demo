@@ -1,0 +1,14 @@
+{
+  "extends": "./.quasar/tsconfig.json",
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "strictFunctionTypes": false,
+    "jsx": "preserve",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "experimentalDecorators": true,
+    "noImplicitAny": false,
+    "allowImportingTsExtensions": true,
+    "exactOptionalPropertyTypes": false
+  }
+}

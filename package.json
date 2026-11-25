@@ -1,0 +1,42 @@
+{
+  "name": "osm-pmtiles-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "productName": "PMTiles 底图工作台",
+  "description": "基于 xframelib Widget、Quasar 和 MapLibre 的中文底图预览与调试工具",
+  "scripts": {
+    "dev": "quasar dev",
+    "start": "node scripts/serve.mjs",
+    "build": "quasar build -m spa",
+    "typecheck": "vue-tsc --noEmit",
+    "lint:check": "oxfmt --check src quasar.config.ts && oxlint src",
+    "lint:fix": "oxfmt src quasar.config.ts && oxlint --fix src",
+    "test": "vitest run",
+    "postinstall": "quasar prepare"
+  },
+  "dependencies": {
+    "@quasar/extras": "^2.1.0",
+    "@protomaps/basemaps": "5.7.2",
+    "maplibre-gl": "^6.17.0",
+    "pinia": "^4.1.0",
+    "pmtiles": "^4.4.0",
+    "quasar": "^2.35.3",
+    "vue": "^3.5.45",
+    "vue-router": "^5.4.0",
+    "xframelib": "^1.2.4"
+  },
+  "devDependencies": {
+    "@quasar/app-vite": "3.10.4",
+    "@types/node": "^26.6.6",
+    "oxfmt": "^0.56.0",
+    "oxlint": "^1.63.0",
+    "typescript": "^6.0.0",
+    "vite-plugin-node-polyfills": "^0.28.0",
+    "vite-plugin-xframelib": "^0.0.6",
+    "vitest": "^5.1.0",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": { "node": ">=22.12" },
+  "packageManager": "pnpm@12.18.0"
+}

@@ -1,0 +1,60 @@
+import { LayoutContainerEnum as Container, type IWidgetConfig } from "xframelib";
+const layoutID = "pmtilesLayout";
+export default [
+  {
+    layoutID,
+    id: "PmtilesMapContainerWidget",
+    label: "底图渲染",
+    container: Container.centerBack,
+    component: () => import("@/widgets/pmtiles/map/PmtilesMapContainerWidget.vue"),
+    preload: true,
+  },
+  {
+    layoutID,
+    id: "PmtilesToolbarWidget",
+    label: "数据与样式",
+    container: Container.top,
+    component: () => import("@/widgets/pmtiles/PmtilesToolbarWidget.vue"),
+    preload: true,
+  },
+  {
+    layoutID,
+    id: "PmtilesSearchWidget",
+    label: "坐标定位",
+    container: Container.centerFront,
+    component: () => import("@/widgets/pmtiles/PmtilesSearchWidget.vue"),
+    preload: true,
+  },
+  {
+    layoutID,
+    id: "PmtilesMapControlsWidget",
+    label: "地图工具",
+    container: Container.centerFront,
+    component: () => import("@/widgets/pmtiles/PmtilesMapControlsWidget.vue"),
+    preload: true,
+  },
+  {
+    layoutID,
+    id: "PmtilesInspectorWidget",
+    label: "诊断面板",
+    container: Container.centerFront,
+    component: () => import("@/widgets/pmtiles/PmtilesInspectorWidget.vue"),
+    preload: false,
+  },
+  {
+    layoutID,
+    id: "PmtilesDropZoneWidget",
+    label: "本地文件",
+    container: Container.centerFront,
+    component: () => import("@/widgets/pmtiles/PmtilesDropZoneWidget.vue"),
+    preload: true,
+  },
+  {
+    layoutID,
+    id: "PmtilesStatusWidget",
+    label: "地图状态",
+    container: Container.bottom,
+    component: () => import("@/widgets/pmtiles/PmtilesStatusWidget.vue"),
+    preload: true,
+  },
+] satisfies IWidgetConfig[];
