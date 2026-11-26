@@ -36,7 +36,7 @@ pnpm.cmd start
 
 ## 配置与资源
 
-完整沿用模板 `public/SysConfig.js`，业务配置放在 `Pmtiles` 字段：默认 URL、glyphsUrl、spriteBaseUrl、初始视角与请求超时。不要把私密凭据放入公开前端配置。模板原有字段继续保留，发布前按部署环境审查其值。
+运行时配置集中在 `public/SysConfig.js`，业务配置放在 `Pmtiles` 字段：默认 URL、glyphsUrl、spriteBaseUrl、初始视角与请求超时；`UI` 仅保留 xframelib 所需的站点标题和日志开关。不要把私密凭据放入公开前端配置。
 
 远程 PMTiles 服务器必须支持 HTTP Range 与 CORS；全量下载不是本应用的工作方式。首版使用 Protomaps schema 的 MVT 矢量 PMTiles；其他 schema 需要对应样式，栅格 PMTiles 不受支持。
 

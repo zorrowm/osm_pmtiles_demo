@@ -14,6 +14,9 @@ const SysConfig = {
     SiteTitle: "PMTiles 底图工作台",
     ProductLog: false,
   },
+  ServiceURL: {
+    LoginAuthURL:"",
+  }
 };
 
 globalThis.SysConfig = SysConfig;
