@@ -12,7 +12,7 @@ const dataDate = computed(() =>
   <footer class="workspace-status">
     <span class="status-indicator" :data-phase="store.phase"><i />{{ store.statusLabel }}</span>
     <span class="status-source" :title="store.archive?.name">{{
-      store.archive?.kind === "file" ? store.archive.name : "Protomaps 矢量底图"
+      store.archive ? String(store.archive.metadata.name || store.archive.name) : "尚未加载数据"
     }}</span>
     <span class="status-version"
       >数据 {{ dataVersion }}<template v-if="dataDate"> · {{ dataDate }}</template></span

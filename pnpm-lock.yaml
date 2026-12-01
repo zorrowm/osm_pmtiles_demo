@@ -166,6 +166,9 @@ importers:
 
   .:
     dependencies:
+      '@maplibre/maplibre-gl-style-spec':
+        specifier: 26.9.0
+        version: 26.9.0
       '@protomaps/basemaps':
         specifier: 5.7.2
         version: 5.7.2

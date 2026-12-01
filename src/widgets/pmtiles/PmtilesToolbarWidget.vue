@@ -70,6 +70,16 @@ function openFile(event: Event) {
         aria-label="选择本地 PMTiles 文件"
         @change="openFile"
       />
+      <q-btn
+        flat
+        icon="palette"
+        aria-label="加载配套样式"
+        :class="{ 'is-active': store.customStyleName }"
+        @click="store.showInspector('style')"
+        ><q-tooltip
+          >配套样式 · {{ store.customStyleName || "当前使用 Protomaps 默认样式" }}</q-tooltip
+        ></q-btn
+      >
     </form>
     <div class="toolbar-options">
       <q-btn
@@ -91,6 +101,7 @@ function openFile(event: Event) {
         outlined
         aria-label="底图风格"
         class="theme-select"
+        :disable="Boolean(store.customStyleName)"
       />
       <q-select
         v-model="store.language"
@@ -101,6 +112,7 @@ function openFile(event: Event) {
         outlined
         aria-label="地图标注语言"
         class="language-select"
+        :disable="Boolean(store.customStyleName)"
       />
       <q-btn
         flat

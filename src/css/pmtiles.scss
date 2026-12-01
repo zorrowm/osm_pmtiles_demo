@@ -428,6 +428,15 @@ pre:focus-visible {
   display: flex;
   gap: 10px;
 }
+.style-source-form {
+  display: grid;
+  gap: 12px;
+}
+.style-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .inspector-content .q-toggle {
   display: flex;
   font-size: 12px;

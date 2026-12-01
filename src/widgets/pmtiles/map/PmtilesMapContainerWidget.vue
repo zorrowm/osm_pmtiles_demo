@@ -9,6 +9,7 @@ import {
   addProtocol,
   removeProtocol,
   setWorkerUrl,
+  type StyleSpecification,
 } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -20,6 +21,7 @@ import { usePmtilesStore } from "@/stores/modules/pmtiles";
 import type { MapCommand } from "@/models/pmtiles";
 import { buildStyle } from "./style";
 import { createArchive, explainError } from "./archive";
+import { loadCustomStyle, prepareCustomStyle } from "./customStyle";
 
 const store = usePmtilesStore();
 const container = useTemplateRef<HTMLDivElement>("mapContainer");
@@ -27,6 +29,7 @@ const protocol = new Protocol();
 let map: LibreMap | undefined;
 let candidate: ReturnType<typeof createArchive> | undefined;
 let active: ReturnType<typeof createArchive> | undefined;
+let activeCustomStyle: StyleSpecification | null = null;
 let sequence = 0;
 let disposed = false;
 let observer: ResizeObserver | undefined;
@@ -49,7 +52,8 @@ function fit() {
 }
 function applyStyle() {
   if (!map || !active) return;
-  const style = buildStyle(active.key, store.theme, store.language, store.config);
+  const style =
+    activeCustomStyle ?? buildStyle(active.key, store.theme, store.language, store.config);
   store.styleJson = JSON.stringify(style, null, 2);
   store.error = "";
   store.detail = "";
@@ -64,23 +68,27 @@ function applyStyle() {
 async function load() {
   if (!map || !store.request) return;
   const current = ++sequence;
+  const request = store.request;
+  const styleRequest = store.styleRequest;
+  const targetId = store.requestedStyleSourceId;
   candidate?.controller.abort();
   candidate = undefined;
+  clearTimeout(renderTimeout);
   store.phase = "loading";
   store.error = "";
   store.detail = "";
   let next: ReturnType<typeof createArchive> | undefined;
   try {
     const transportUrl =
-      store.request.kind === "url" && store.request.url === store.config.defaultUrl
+      request.kind === "url" && request.url === store.config.defaultUrl
         ? store.config.demoProxyUrl
         : undefined;
-    next = createArchive(store.request, store.config.requestTimeoutMs, transportUrl);
+    next = createArchive(request, store.config.requestTimeoutMs, transportUrl);
     candidate = next;
     const header = await next.archive.getHeader();
     if (current !== sequence || disposed) return;
     if (header.tileType !== TileType.Mvt)
-      throw new Error("此文件不是 MVT 矢量底图，首版仅支持 Protomaps schema 的矢量 PMTiles。");
+      throw new Error("此文件不是 MVT 矢量底图，目前仅支持矢量 PMTiles。");
     const bounds: [number, number, number, number] = [
       header.minLon,
       header.minLat,
@@ -99,15 +107,30 @@ async function load() {
       metadataWarning = explainError(cause);
     }
     if (current !== sequence || disposed) return;
+    let customStyle: StyleSpecification | null = null;
+    let customStyleName = "";
+    if (styleRequest) {
+      const loaded = await loadCustomStyle(
+        styleRequest,
+        next.controller.signal,
+        store.config.requestTimeoutMs,
+      );
+      const prepared = prepareCustomStyle(loaded.value, next.key, loaded.baseUrl, targetId);
+      customStyle = prepared.style;
+      customStyleName = loaded.name;
+    }
+    if (current !== sequence || disposed) return;
     // 新文件验证完成后才替换地图，避免失败输入破坏当前可用底图。
     active?.controller.abort();
     if (active) protocol.tiles.delete(active.key);
     protocol.add(next.archive);
     active = next;
+    activeCustomStyle = customStyle;
+    store.customStyleName = customStyleName;
     candidate = undefined;
     store.archive = {
-      kind: store.request.kind,
-      name: store.request.kind === "file" ? store.request.file.name : next.key,
+      kind: request.kind,
+      name: request.kind === "file" ? request.file.name : next.key,
       bounds,
       minZoom: header.minZoom,
       maxZoom: header.maxZoom,
@@ -118,22 +141,25 @@ async function load() {
     const vectorLayers = metadata.vector_layers;
     if (metadataWarning) store.report("底图可读取，但元数据加载失败。", metadataWarning, true);
     else if (
+      !customStyle &&
       Array.isArray(vectorLayers) &&
       !vectorLayers.some(
         (layer) => layer && typeof layer === "object" && "id" in layer && layer.id === "earth",
       )
     ) {
       store.report(
-        "此文件可能不兼容 Protomaps 底图样式，请检查源图层结构。",
+        "此数据需要配套样式，请通过“配套样式”加载对应的 style.json。",
         "未发现 Protomaps earth 源图层。",
         true,
       );
     }
     // 全球默认数据保留中国视角；本地文件和手动更换的数据自动适配。
-    if (store.request.kind === "file" || store.request.url !== store.config.defaultUrl) fit();
+    if (request.kind === "file" || request.url !== store.config.defaultUrl) fit();
   } catch (cause) {
-    if (current === sequence && !disposed)
+    if (current === sequence && !disposed) {
+      candidate = undefined;
       store.report(explainError(cause), cause instanceof Error ? cause.message : String(cause));
+    }
     next?.controller.abort();
   }
 }
@@ -193,7 +219,9 @@ watch(
     void load();
   },
 );
-watch([() => store.theme, () => store.language], applyStyle);
+watch([() => store.theme, () => store.language], () => {
+  if (!activeCustomStyle && !candidate) applyStyle();
+});
 watch(
   () => store.tileBoundaries,
   (value) => {
@@ -247,7 +275,7 @@ onMounted(() => {
       ),
     );
     map.on("error", (event) => {
-      if (!disposed && active)
+      if (!disposed && active && !candidate)
         store.report(
           "部分地图资源加载失败，请检查瓦片、字体或图标服务。",
           event.error.message,

@@ -16,8 +16,9 @@
     "postinstall": "quasar prepare"
   },
   "dependencies": {
-    "@quasar/extras": "^2.1.0",
+    "@maplibre/maplibre-gl-style-spec": "26.9.0",
     "@protomaps/basemaps": "5.7.2",
+    "@quasar/extras": "^2.1.0",
     "maplibre-gl": "^6.17.0",
     "pinia": "^4.1.0",
     "pmtiles": "^4.4.0",

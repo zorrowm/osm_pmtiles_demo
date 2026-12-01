@@ -1,6 +1,7 @@
 export type MapTheme = "light" | "dark" | "white" | "grayscale" | "black";
 export type LoadPhase = "empty" | "loading" | "ready" | "partial" | "error";
 export type SourceRequest = { kind: "url"; url: string } | { kind: "file"; file: File };
+export type StyleRequest = SourceRequest;
 export interface PmtilesConfig {
   defaultUrl: string;
   demoProxyUrl?: string;

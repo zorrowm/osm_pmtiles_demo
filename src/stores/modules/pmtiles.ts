@@ -7,6 +7,7 @@ import type {
   MapTheme,
   PmtilesConfig,
   SourceRequest,
+  StyleRequest,
 } from "@/models/pmtiles";
 
 export const usePmtilesStore = defineStore("pmtiles", () => {
@@ -21,6 +22,11 @@ export const usePmtilesStore = defineStore("pmtiles", () => {
   const error = shallowRef("");
   const detail = shallowRef("");
   const styleJson = shallowRef("");
+  const styleUrl = shallowRef("");
+  const styleSourceId = shallowRef("");
+  const styleRequest = shallowRef<StyleRequest | null>(null);
+  const requestedStyleSourceId = shallowRef("");
+  const customStyleName = shallowRef("");
   const inspectorOpen = shallowRef(false);
   const inspectorTab = shallowRef("metadata");
   const tileBoundaries = shallowRef(false);
@@ -41,8 +47,10 @@ export const usePmtilesStore = defineStore("pmtiles", () => {
         error: "加载失败",
       })[phase.value],
   );
-  function load(source: SourceRequest) {
+  function load(source: SourceRequest, style = styleRequest.value, sourceId = styleSourceId.value) {
     request.value = source;
+    styleRequest.value = style;
+    requestedStyleSourceId.value = sourceId.trim();
     requestId.value++;
   }
   function showInspector(tab = "metadata") {
@@ -66,6 +74,11 @@ export const usePmtilesStore = defineStore("pmtiles", () => {
     error,
     detail,
     styleJson,
+    styleUrl,
+    styleSourceId,
+    styleRequest,
+    requestedStyleSourceId,
+    customStyleName,
     inspectorOpen,
     inspectorTab,
     tileBoundaries,

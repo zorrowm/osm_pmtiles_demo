@@ -95,6 +95,13 @@ onUnmounted(() => {
             :disable="!store.request || !store.mapReady"
             @click="store.request && store.load(store.request)"
           /><q-btn flat dense label="查看详情" @click="store.showInspector('settings')" />
+          <q-btn
+            v-if="store.archive && !store.customStyleName"
+            flat
+            dense
+            label="配套样式"
+            @click="store.showInspector('style')"
+          />
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, useTemplateRef } from "vue";
 import { copyToClipboard, Notify } from "quasar";
 import { usePmtilesStore } from "@/stores/modules/pmtiles";
+import StyleSourceForm from "./inspector/StyleSourceForm.vue";
 const store = usePmtilesStore();
 const closeButton = useTemplateRef<{ $el: HTMLElement }>("closeButton");
 let previousFocus: HTMLElement | null = null;
@@ -92,6 +93,8 @@ onUnmounted(() => {
         </div>
       </section>
       <section v-if="store.inspectorTab === 'style'">
+        <StyleSourceForm />
+        <h3>当前样式 JSON</h3>
         <p class="section-description">当前地图使用的 MapLibre Style Specification。</p>
         <p v-if="store.archive?.kind === 'file'" class="local-style-note">
           样式引用浏览器中的临时本地文件。部署前，请将 source URL 替换为可访问的 PMTiles 地址。
